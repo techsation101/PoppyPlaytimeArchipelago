@@ -41,58 +41,102 @@ RegisterHook("/Script/Engine.Actor:K2_DestroyActor", function(self)
 end)
 
 -------------------------------------------------------------------
--- 3. NATIVE ENGINE COMPONENT HOOKS (Zero Path Errors)
+-- 3. STRICT VCR INTERACTION HOOKS
 -------------------------------------------------------------------
+local function CheckVCRInteraction(comp)
+    if not comp or not comp:IsValid() then return end
+    pcall(function()
+        local owner = comp:GetOwner()
+        if owner and owner:IsValid() then
+            local ownerName = owner:GetFullName()
+            if ownerName:find("VHSPlayerBP7") then
+                print("[AP Mod] VCR Component Toggled on: " .. ownerName)
+                LogEvent("Listen to Green Tape First Room Ch 1")
+            end
+        end
+    end)
+end
 
--- Hook 1: Detect when any component on VHSPlayerBP7 changes visibility
 RegisterHook("/Script/Engine.SceneComponent:SetVisibility", function(self, bNewVisibility)
-    local comp = self:get()
-    if not comp or not comp:IsValid() then return end
-
-    pcall(function()
-        local owner = comp:GetOwner()
-        if owner and owner:IsValid() then
-            local ownerName = owner:GetFullName()
-            if ownerName:find("VHSPlayerBP7") or ownerName:find("entrance") then
-                print("[AP Mod] SetVisibility triggered on Entrance VCR!")
-                LogEvent("Listen to Green Tape First Room Ch 1")
-            end
-        end
-    end)
+    CheckVCRInteraction(self:get())
 end)
 
--- Hook 2: Detect when a component's hidden state is toggled
 RegisterHook("/Script/Engine.SceneComponent:SetHiddenInGame", function(self, NewHidden)
-    local comp = self:get()
-    if not comp or not comp:IsValid() then return end
-
-    pcall(function()
-        local owner = comp:GetOwner()
-        if owner and owner:IsValid() then
-            local ownerName = owner:GetFullName()
-            if ownerName:find("VHSPlayerBP7") or ownerName:find("entrance") then
-                print("[AP Mod] SetHiddenInGame triggered on Entrance VCR!")
-                LogEvent("Listen to Green Tape First Room Ch 1")
-            end
-        end
-    end)
+    CheckVCRInteraction(self:get())
 end)
 
--- Hook 3: Detect when playback/animation components activate
 RegisterHook("/Script/Engine.ActorComponent:Activate", function(self, bReset)
-    local comp = self:get()
-    if not comp or not comp:IsValid() then return end
+    CheckVCRInteraction(self:get())
+end)
 
-    pcall(function()
-        local owner = comp:GetOwner()
-        if owner and owner:IsValid() then
-            local ownerName = owner:GetFullName()
-            if ownerName:find("VHSPlayerBP7") or ownerName:find("entrance") then
-                print("[AP Mod] Component Activated on Entrance VCR!")
-                LogEvent("Listen to Green Tape First Room Ch 1")
+-------------------------------------------------------------------
+-- 4. POSSESSED PAWN & ROOT COMPONENT POSITION READER
+-------------------------------------------------------------------
+local function GetPossessedPlayerAndLocation()
+    local pc = UEHelpers.GetPlayerController()
+    if not pc or not pc:IsValid() then
+        pc = FindFirstOf("PlayerController")
+    end
+
+    if pc and pc:IsValid() then
+        local pawn = pc.Pawn
+        if not pawn or not pawn:IsValid() then
+            pawn = pc.AcknowledgedPawn
+        end
+
+        if pawn and pawn:IsValid() then
+            -- Read RootComponent.RelativeLocation directly (avoids zeroed struct returns)
+            local root = pawn.RootComponent
+            if root and root:IsValid() and root.RelativeLocation then
+                return pawn, root.RelativeLocation
+            end
+            return pawn, pawn:K2_GetActorLocation()
+        end
+    end
+
+    return nil, nil
+end
+
+RegisterKeyBind(Key.F6, function()
+    local pawn, loc = GetPossessedPlayerAndLocation()
+    if not pawn then
+        print("[AP Mod] ERROR: PlayerController has no possessed Pawn!")
+        return
+    end
+
+    print("[AP Mod] Active Pawn: " .. pawn:GetFullName())
+    if loc then
+        print(string.format("[AP Mod] REAL POSITION -> X: %.2f | Y: %.2f | Z: %.2f", loc.X, loc.Y, loc.Z))
+    else
+        print("[AP Mod] ERROR: Could not read RootComponent location.")
+    end
+end)
+
+-------------------------------------------------------------------
+-- 5. SILENT ROOM MONITOR (Stops Once Triggered)
+-------------------------------------------------------------------
+function CheckRoomCoordinates()
+    if loggedEvents["Enter Train Room Ch 1"] then return end
+
+    ExecuteInGameThread(function()
+        if loggedEvents["Enter Train Room Ch 1"] then return end
+
+        local pawn, loc = GetPossessedPlayerAndLocation()
+        if pawn and loc and (loc.X ~= 0 or loc.Y ~= 0) then
+            -- Once we confirm real coordinates via F6, we will lock in the exact boundary
+            -- Currently checks if moved significantly away from spawn
+            if (loc.Y >= 1755 and loc.Y <= 2676) and (loc.X >= -3872 and loc.X <= -2691) then
+                print(string.format("[AP Mod] Entered Train Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
+                LogEvent("Enter Train Room Ch 1")
             end
         end
     end)
-end)
 
-print("[AP Mod] Native Engine Component Hooks Loaded Successfully!")
+    if not loggedEvents["Enter Train Room Ch 1"] then
+        ExecuteWithDelay(1000, CheckRoomCoordinates)
+    end
+end
+
+ExecuteWithDelay(2000, CheckRoomCoordinates)
+
+print("[AP Mod] Possessed Pawn Coordinate Tracker Loaded! Press F6 in-game.")
