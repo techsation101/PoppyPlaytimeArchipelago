@@ -1,7 +1,7 @@
 local UEHelpers = require("UEHelpers")
 
 -------------------------------------------------------------------
--- 1. FILE LOGGING FUNCTION
+--#region 1. FILE LOGGING FUNCTION
 -------------------------------------------------------------------
 local loggedEvents = {}
 
@@ -25,23 +25,30 @@ function LogEvent(eventName)
         print("[AP Mod] ERROR: Could not write to poppy_events.json")
     end
 end
-
+--#endregion
 -------------------------------------------------------------------
--- 2. TAPE PICKUP HOOK
+--#region 2. TAPE PICKUP HOOK
 -------------------------------------------------------------------
 RegisterHook("/Script/Engine.Actor:K2_DestroyActor", function(self)
     local actor = self:get()
     if actor and actor:IsValid() then
         local fullName = actor:GetFullName()
-        if fullName:find("VHS_TapeBP") or fullName:find("VHS_Security") then
-            print("[AP Mod] Tape Picked Up: " .. fullName)
-            LogEvent("Pickup Green Tape First Room Ch 1")
+        if fullName:find("VHS_Tape") or fullName:find("VHS_Security") then
+            print("[AP Mod] DESTROYED TAPE FULL NAME: " .. fullName)
+            
+            -- Only trigger Green Tape if it belongs to the entrance level
+            if fullName:find("/Game/Levels/Level_Streaming_Areas/entrance.entrance:PersistentLevel.VHS_SecurityBP5") then
+                LogEvent("Pickup Green Tape First Room Ch 1")
+            end
+            if fullName:find("/Game/Levels/PP_FinalLevel.PP_FinalLevel:PersistentLevel.VHS_BP2") then
+                LogEvent("Pickup Blue Tape Grabpack Room Ch 1")
+            end
         end
     end
 end)
-
+--#endregion
 -------------------------------------------------------------------
--- 3. STRICT VCR INTERACTION HOOKS
+--#region 3. STRICT VCR INTERACTION HOOKS
 -------------------------------------------------------------------
 local function CheckVCRInteraction(comp)
     if not comp or not comp:IsValid() then return end
@@ -49,9 +56,15 @@ local function CheckVCRInteraction(comp)
         local owner = comp:GetOwner()
         if owner and owner:IsValid() then
             local ownerName = owner:GetFullName()
-            if ownerName:find("VHSPlayerBP7") then
-                print("[AP Mod] VCR Component Toggled on: " .. ownerName)
+            print("[AP Mod] Object Change Detected: " .. ownerName)
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/entrance.entrance:PersistentLevel.VHSPlayerBP7") then
                 LogEvent("Listen to Green Tape First Room Ch 1")
+            end
+            if ownerName:find("/Game/Levels/PP_FinalLevel.PP_FinalLevel:PersistentLevel.VHSPlayerBP6") then
+                LogEvent("Listen to Blue Tape Grabpack Room Ch 1")
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/entrance.entrance:PersistentLevel.GrabPackDoor2") then
+                LogEvent("Pickup Grab Pack Ch 1")
             end
         end
     end)
@@ -68,9 +81,9 @@ end)
 RegisterHook("/Script/Engine.ActorComponent:Activate", function(self, bReset)
     CheckVCRInteraction(self:get())
 end)
-
+--#endregion
 -------------------------------------------------------------------
--- 4. POSSESSED PAWN & ROOT COMPONENT POSITION READER
+--#region 4. POSSESSED PAWN & ROOT COMPONENT POSITION READER
 -------------------------------------------------------------------
 local function GetPossessedPlayerAndLocation()
     local pc = UEHelpers.GetPlayerController()
@@ -111,9 +124,9 @@ RegisterKeyBind(Key.F6, function()
         print("[AP Mod] ERROR: Could not read RootComponent location.")
     end
 end)
-
+--#endregion
 -------------------------------------------------------------------
--- 5. SILENT ROOM MONITOR (Stops Once Triggered)
+--#region 5. SILENT ROOM MONITOR (Stops Once Triggered)
 -------------------------------------------------------------------
 function CheckRoomCoordinates()
     if loggedEvents["Enter Train Room Ch 1"] then return end
@@ -129,6 +142,10 @@ function CheckRoomCoordinates()
                 print(string.format("[AP Mod] Entered Train Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
                 LogEvent("Enter Train Room Ch 1")
             end
+            if (loc.Y >= -2620 and loc.Y <= -1775) and (loc.X >= -3680 and loc.X <= -2785) then
+                print(string.format("[AP Mod] Entered Grabpack Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
+                LogEvent("Enter Grabpack Room Ch 1")
+            end
         end
     end)
 
@@ -140,3 +157,5 @@ end
 ExecuteWithDelay(2000, CheckRoomCoordinates)
 
 print("[AP Mod] Possessed Pawn Coordinate Tracker Loaded! Press F6 in-game.")
+--#endregion
+-------------------------------------------------------------------
