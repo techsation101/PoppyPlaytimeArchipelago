@@ -1,5 +1,9 @@
 local UEHelpers = require("UEHelpers")
 
+PowerRoomPuzzle = 0
+PowerCube = 0
+Red = 0
+
 -------------------------------------------------------------------
 --#region 1. FILE LOGGING FUNCTION
 -------------------------------------------------------------------
@@ -43,6 +47,9 @@ RegisterHook("/Script/Engine.Actor:K2_DestroyActor", function(self)
             if fullName:find("/Game/Levels/PP_FinalLevel.PP_FinalLevel:PersistentLevel.VHS_BP2") then
                 LogEvent("Pickup Blue Tape Grabpack Room Ch 1")
             end
+            if fullName:find("/Game/Levels/Level_Streaming_Areas/storage.storage:PersistentLevel.VHS_SecurityBP2_2") then
+                LogEvent("Pickup Orange Tape Factory Room Ch 1")
+            end
         end
     end
 end)
@@ -66,21 +73,55 @@ local function CheckVCRInteraction(comp)
             if ownerName:find("/Game/Levels/Level_Streaming_Areas/entrance.entrance:PersistentLevel.GrabPackDoor2") then
                 LogEvent("Pickup Grab Pack Ch 1")
             end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/power_room.power_room:PersistentLevel.SimonSaysRoomKey2_0") then
+                LogEvent("Pickup Key Huggy Room Ch 1")
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/power_room.power_room:PersistentLevel.SpotLight58") then
+                PowerRoomPuzzle = 1 + PowerRoomPuzzle
+                if PowerRoomPuzzle >= 2 then
+                    LogEvent("Solve Power Room Puzzle Ch 1")
+                end
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/storage.storage:PersistentLevel.ClawStand_2") and PowerCube == 3 then
+                LogEvent("Use 4 Power Cube Factory Room Ch 1")
+                PowerCube = 1 + PowerCube
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/storage.storage:PersistentLevel.ClawStand_2") and PowerCube == 2 then
+                LogEvent("Use 3 Power Cube Factory Room Ch 1")
+                PowerCube = 1 + PowerCube
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/storage.storage:PersistentLevel.ClawStand_2") and PowerCube == 1 then
+                LogEvent("Use 2 Power Cube Factory Room Ch 1")
+                PowerCube = 1 + PowerCube
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/storage.storage:PersistentLevel.ClawStand_2") and PowerCube == 0 then
+                LogEvent("Use 1 Power Cube Factory Room Ch 1")
+                PowerCube = 1 + PowerCube
+            end
+            if ownerName:find("/Game/Levels/PP_FinalLevel.PP_FinalLevel:PersistentLevel.clawActivateBP_2") then
+                LogEvent("Solve Factory Room Puzzle Ch 1")
+                Red = 1 + Red
+            end
+            if ownerName:find("/Game/Levels/PP_FinalLevel.PP_FinalLevel:PersistentLevel.clawActivateBP_2") and Red == 2 then
+                LogEvent("Pickup Grab Pack Red Hand Ch 1")
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/storage.storage:PersistentLevel.VHSPlayerBP3_2") then
+                LogEvent("Listen to Orange Tape Factory Room Ch 1")
+            end
         end
     end)
 end
 
 RegisterHook("/Script/Engine.SceneComponent:SetVisibility", function(self, bNewVisibility)
+    print("VISIBLEIEIIEIE")
     CheckVCRInteraction(self:get())
 end)
 
 RegisterHook("/Script/Engine.SceneComponent:SetHiddenInGame", function(self, NewHidden)
+    print("HIDDENABLEIASHGFIOAE")
     CheckVCRInteraction(self:get())
 end)
 
-RegisterHook("/Script/Engine.ActorComponent:Activate", function(self, bReset)
-    CheckVCRInteraction(self:get())
-end)
 --#endregion
 -------------------------------------------------------------------
 --#region 4. POSSESSED PAWN & ROOT COMPONENT POSITION READER
@@ -129,11 +170,8 @@ end)
 --#region 5. SILENT ROOM MONITOR (Stops Once Triggered)
 -------------------------------------------------------------------
 function CheckRoomCoordinates()
-    if loggedEvents["Enter Train Room Ch 1"] then return end
 
     ExecuteInGameThread(function()
-        if loggedEvents["Enter Train Room Ch 1"] then return end
-
         local pawn, loc = GetPossessedPlayerAndLocation()
         if pawn and loc and (loc.X ~= 0 or loc.Y ~= 0) then
             -- Once we confirm real coordinates via F6, we will lock in the exact boundary
@@ -146,12 +184,25 @@ function CheckRoomCoordinates()
                 print(string.format("[AP Mod] Entered Grabpack Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
                 LogEvent("Enter Grabpack Room Ch 1")
             end
+            if (loc.Y >= -180 and loc.Y <= 170) and (loc.X >= -1791 and loc.X <= -1128) then
+                print(string.format("[AP Mod] Entered Huggy Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
+                LogEvent("Enter Huggy Room Ch 1")
+            end
+            if (loc.Y >= -1042 and loc.Y <= -885) and (loc.X >= -1147 and loc.X <= -776) then
+                print(string.format("[AP Mod] Entered Power Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
+                LogEvent("Enter Power Room Ch 1")
+            end
+            if (loc.Y >= -3240 and loc.Y <= -3115) and (loc.X >= -4668 and loc.X <= -3736) then
+                print(string.format("[AP Mod] Entered Factory Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
+                LogEvent("Enter Factory Room Ch 1")
+            end
+            if (loc.Y >= -6453 and loc.Y <= -5800) and (loc.X >= -3419 and loc.X <= -3369) then
+                print(string.format("[AP Mod] Entered Conveyor Belt Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
+                LogEvent("Enter Conveyor Belt Room Ch 1")
+            end
         end
     end)
-
-    if not loggedEvents["Enter Train Room Ch 1"] then
-        ExecuteWithDelay(1000, CheckRoomCoordinates)
-    end
+    ExecuteWithDelay(1000, CheckRoomCoordinates)
 end
 
 ExecuteWithDelay(2000, CheckRoomCoordinates)
