@@ -20,7 +20,7 @@ function LogEvent(eventName)
   "latest_event": "%s",
   "timestamp": "%s"
 }
-]], eventName, os.date("!%Y-%m-%dT%H:%M:%SZ"))
+]], eventName, os.time())
 
         file:write(jsonString)
         file:close()
