@@ -3,6 +3,7 @@ local UEHelpers = require("UEHelpers")
 PowerRoomPuzzle = 0
 PowerCube = 0
 Red = 0
+VentPuzzle = 0
 
 -------------------------------------------------------------------
 --#region 1. FILE LOGGING FUNCTION
@@ -49,6 +50,9 @@ RegisterHook("/Script/Engine.Actor:K2_DestroyActor", function(self)
             end
             if fullName:find("/Game/Levels/Level_Streaming_Areas/storage.storage:PersistentLevel.VHS_SecurityBP2_2") then
                 LogEvent("Pickup Orange Tape Factory Room Ch 1")
+            end
+            if fullName:find("/Game/Levels/Level_Streaming_Areas/machine_room2.machine_room2:PersistentLevel.VHS_SecurityBP3_5") then
+                LogEvent("Pickup Pink Tape Make a Friend Room Ch 1")
             end
         end
     end
@@ -107,6 +111,27 @@ local function CheckVCRInteraction(comp)
             end
             if ownerName:find("/Game/Levels/Level_Streaming_Areas/storage.storage:PersistentLevel.VHSPlayerBP3_2") then
                 LogEvent("Listen to Orange Tape Factory Room Ch 1")
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/vent_puzzle.vent_puzzle:PersistentLevel.PowerBreakers_BP6") then
+                VentPuzzle = 1 + VentPuzzle
+                if VentPuzzle >= 5 then
+                    LogEvent("Solve Conveyor Belt Room Puzzle Ch 1")
+                end
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/machine_room2.machine_room2:PersistentLevel.VHSPlayerBP4_5") then
+                LogEvent("Listen to Pink Tape Make a Friend Room Ch 1")
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/machine_room2.machine_room2:PersistentLevel.ToyMachineBP2") then
+                LogEvent("Solve Make a Friend Room Puzzle Ch 1")
+            end
+            if ownerName:find("/Game/Levels/PP_FinalLevel.PP_FinalLevel:PersistentLevel.CatBee_DollBP_C_") then
+                LogEvent("Pickup Cat Bee Ch 1")
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/machine_room2.machine_room2:PersistentLevel.ToyScanner2") then
+                LogEvent("Deposit Cat Bee Ch 1")
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/large_catwalk_room1.large_catwalk_room1:PersistentLevel.24_High_Velocity_Blood_Spatter_se2kffup_8K_inst_1") then
+                LogEvent("Kill Huggy Ch 1")
             end
         end
     end)
@@ -199,6 +224,14 @@ function CheckRoomCoordinates()
             if (loc.Y >= -6453 and loc.Y <= -5800) and (loc.X >= -3419 and loc.X <= -3369) then
                 print(string.format("[AP Mod] Entered Conveyor Belt Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
                 LogEvent("Enter Conveyor Belt Room Ch 1")
+            end
+            if (loc.Y >= -4317 and loc.Y <= -4220) and (loc.X >= -1100 and loc.X <= -904) then
+                print(string.format("[AP Mod] Entered Make a Friend Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
+                LogEvent("Enter Make a Friend Room Ch 1")
+            end
+            if (loc.Y >= -21715 and loc.Y <= -19895) and (loc.X >= 2405 and loc.X <= 2450) then
+                print(string.format("[AP Mod] Entered Catwalks at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
+                LogEvent("Enter Catwalks Ch 1")
             end
         end
     end)
