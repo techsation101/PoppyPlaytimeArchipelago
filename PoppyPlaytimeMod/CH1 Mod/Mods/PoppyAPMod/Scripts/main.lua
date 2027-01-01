@@ -54,6 +54,9 @@ RegisterHook("/Script/Engine.Actor:K2_DestroyActor", function(self)
             if fullName:find("/Game/Levels/Level_Streaming_Areas/machine_room2.machine_room2:PersistentLevel.VHS_SecurityBP3_5") then
                 LogEvent("Pickup Pink Tape Make a Friend Room Ch 1")
             end
+            if fullName:find("/Game/Levels/Level_Streaming_Areas/large_catwalk_room1.large_catwalk_room1:PersistentLevel.VHS_SecurityBP4_8") then
+                LogEvent("Pickup Gray Tape Catwalks Ch 1")
+            end
         end
     end
 end)
@@ -132,6 +135,9 @@ local function CheckVCRInteraction(comp)
             end
             if ownerName:find("/Game/Levels/Level_Streaming_Areas/large_catwalk_room1.large_catwalk_room1:PersistentLevel.24_High_Velocity_Blood_Spatter_se2kffup_8K_inst_1") then
                 LogEvent("Kill Huggy Ch 1")
+            end
+            if ownerName:find("/Game/Levels/Level_Streaming_Areas/large_catwalk_room1.large_catwalk_room1:PersistentLevel.VHSPlayerBP5_8") then
+                LogEvent("Listen to Gray Tape Catwalks Ch 1")
             end
         end
     end)
@@ -232,6 +238,10 @@ function CheckRoomCoordinates()
             if (loc.Y >= -21715 and loc.Y <= -19895) and (loc.X >= 2405 and loc.X <= 2450) then
                 print(string.format("[AP Mod] Entered Catwalks at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
                 LogEvent("Enter Catwalks Ch 1")
+            end
+            if (loc.Y >= -35414 and loc.Y <= -34794) and (loc.X >= 2985 and loc.X <= 3510) then
+                print(string.format("[AP Mod] Entered Poppy Room at -> X: %.1f | Y: %.1f | Z: %.1f", loc.X, loc.Y, loc.Z))
+                LogEvent("Enter Poppy Room Ch 1")
             end
         end
     end)
